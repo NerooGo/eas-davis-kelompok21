@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analisis Logistik E-Commerce | Data Visualization</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a12;
+      --surface: #12121e;
+      --card: #1a1a2e;
+      --border: #2a2a45;
+      --accent1: #7c3aed;
+      --accent2: #06b6d4;
+      --accent3: #f59e0b;
+      --text: #e8e8f0;
+      --muted: #8888aa;
+      --white: #ffffff;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2.5rem;
+      backdrop-filter: blur(16px);
+      background: rgba(10,10,18,0.8);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--white); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8rem 2.5rem 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -20%;
+      right: -10%;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(124,58,237,0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: -5%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(6,182,212,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 900px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      border: 1px solid rgba(6,182,212,0.35);
+      padding: 0.35rem 0.9rem;
+      border-radius: 100px;
+      margin-bottom: 1.8rem;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--accent1) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 600px;
+      line-height: 1.75;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .meta-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .meta-value {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* ── SCR TIMELINE BAR ── */
+    .scr-bar {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin: 0 auto 5rem;
+      max-width: 700px;
+      padding: 0 2rem;
+    }
+
+    .scr-step {
+      flex: 1;
+      text-align: center;
+      position: relative;
+      padding-top: 1.2rem;
+    }
+
+    .scr-step::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--border);
+    }
+
+    .scr-step.s::before { background: var(--accent1); }
+    .scr-step.c::before { background: var(--accent2); }
+    .scr-step.r::before { background: var(--accent3); }
+
+    .scr-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin: 0 auto 0.6rem;
+    }
+
+    .s .scr-dot { background: var(--accent1); }
+    .c .scr-dot { background: var(--accent2); }
+    .r .scr-dot { background: var(--accent3); }
+
+    .scr-step span {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── SECTION ── */
+    .section {
+      padding: 5rem 2.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      margin-bottom: 3.5rem;
+    }
+
+    .section-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+
+    .eyebrow-s { color: var(--accent1); }
+    .eyebrow-c { color: var(--accent2); }
+    .eyebrow-r { color: var(--accent3); }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 1.2rem;
+    }
+
+    .section-desc {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 680px;
+      line-height: 1.8;
+    }
+
+    /* ── HIGHLIGHT CARDS ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 3rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+    }
+
+    .card.s:hover { border-color: var(--accent1); }
+    .card.c:hover { border-color: var(--accent2); }
+    .card.r:hover { border-color: var(--accent3); }
+
+    .card-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .card h4 {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .card p {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* ── FINDING BLOCK ── */
+    .finding-block {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .finding-block h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.6rem;
+      border-radius: 100px;
+    }
+
+    .badge-s { background: rgba(124,58,237,0.2); color: var(--accent1); }
+    .badge-c { background: rgba(6,182,212,0.2); color: var(--accent2); }
+    .badge-r { background: rgba(245,158,11,0.2); color: var(--accent3); }
+
+    .finding-block ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .finding-block li {
+      display: flex;
+      gap: 0.8rem;
+      align-items: flex-start;
+      font-size: 0.95rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .finding-block li::before {
+      content: '→';
+      flex-shrink: 0;
+      margin-top: 0.05rem;
+    }
+
+    .li-s li::before { color: var(--accent1); }
+    .li-c li::before { color: var(--accent2); }
+    .li-r li::before { color: var(--accent3); }
+
+    /* ── TABLEAU EMBED ── */
+    .tableau-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-top: 2rem;
+      padding: 1.5rem;
+    }
+
+    .tableau-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tableau-label::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 6px #22c55e;
+    }
+
+    /* ── DIVIDER ── */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--border), transparent);
+      margin: 0 2.5rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 3rem 2.5rem;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      margin-top: 4rem;
+    }
+
+    .footer-course {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .footer-members {
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+
+    .footer-credit {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 1rem;
+    }
+
+    .footer-credit a {
+      color: var(--accent2);
+      text-decoration: none;
+    }
+
+    .footer-credit a:hover {
+      text-decoration: underline;
+    }
+
+    /* ── SCROLL FADE ── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.2rem; }
+      .nav-links { display: none; }
+      .hero { padding: 7rem 1.2rem 3rem; }
+      .section { padding: 3rem 1.2rem; }
+      .hero-meta { gap: 1.2rem; }
+      .section-divider { margin: 0 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">EAS DaVis 2026</div>
+  <ul class="nav-links">
+    <li><a href="#situation">Situation</a></li>
+    <li><a href="#complication">Complication</a></li>
+    <li><a href="#resolution">Resolution</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <span class="hero-tag">Data Visualization · EAS Final Project</span>
+    <h1>Membedah Kinerja Logistik<br /><span>E-Commerce Brasil</span></h1>
+    <p class="hero-desc">
+      Analisis mendalam terhadap pola penjualan, keterlambatan pengiriman, dan kepuasan pelanggan menggunakan framework SCR — dari fakta lapangan hingga strategi optimasi berbasis data.
+    </p>
+    <div class="hero-meta">
+      <div class="meta-item">
+        <span class="meta-label">Dataset</span>
+        <span class="meta-value">Olist E-Commerce (Kaggle)</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Periode</span>
+        <span class="meta-value">2016 – 2018</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Framework</span>
+        <span class="meta-value">SCR (Situation · Complication · Resolution)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCR PROGRESS BAR -->
+<div class="scr-bar fade-in">
+  <div class="scr-step s">
+    <div class="scr-dot"></div>
+    <span>Situation</span>
+  </div>
+  <div class="scr-step c">
+    <div class="scr-dot"></div>
+    <span>Complication</span>
+  </div>
+  <div class="scr-step r">
+    <div class="scr-dot"></div>
+    <span>Resolution</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════ SITUATION ══════════════════════════ -->
+<div class="section-divider"></div>
+<section class="section fade-in" id="situation">
+  <div class="section-header">
+    <p class="section-eyebrow eyebrow-s">01 · Situation</p>
+    <h2 class="section-title">Tren Penjualan & Sebaran Pelanggan</h2>
+    <p class="section-desc">
+      Olist, marketplace terbesar Brasil, mencatat lebih dari 100.000 transaksi dalam dua tahun. Penjualan tumbuh signifikan pada akhir 2017, dengan pelanggan tersebar di seluruh penjuru negara — namun sebagian besar terkonsentrasi di wilayah tenggara. Memahami pola ini adalah titik awal untuk menjawab pertanyaan yang lebih besar.
+    </p>
+  </div>
+
+  <div class="cards-grid fade-in">
+    <div class="card s">
+      <div class="card-icon">📈</div>
+      <h4>Puncak Penjualan</h4>
+      <p>Lonjakan tajam terjadi pada November 2017, dipicu oleh event Black Friday Brazil.</p>
+    </div>
+    <div class="card s">
+      <div class="card-icon">🗺️</div>
+      <h4>Konsentrasi Wilayah</h4>
+      <p>São Paulo & Rio de Janeiro menyumbang lebih dari 40% total transaksi nasional.</p>
+    </div>
+    <div class="card s">
+      <div class="card-icon">🛒</div>
+      <h4>Kategori Dominan</h4>
+      <p>Bed Bath Table, Health Beauty, dan Sports Leisure memimpin jumlah order.</p>
+    </div>
+  </div>
+
+  <div class="finding-block fade-in">
+    <h3><span class="badge badge-s">Key Finding</span> Apa yang terlihat di dashboard ini?</h3>
+    <ul class="li-s">
+      <li>Perhatikan grafik time-series — lonjakan volume pesanan pada Q4 2017 hampir dua kali lipat bulan sebelumnya. Ini bukan pertumbuhan organik biasa.</li>
+      <li>Peta sebaran pelanggan menunjukkan ketimpangan geografis yang tajam antara wilayah tenggara dan timur laut Brasil.</li>
+      <li>Distribusi kategori produk mencerminkan preferensi konsumen yang dominan pada kebutuhan rumah tangga dan kesehatan.</li>
+    </ul>
+  </div>
+
+  <div class="tableau-wrap fade-in">
+    <div class="tableau-label">Live Dashboard · Tableau Public</div>
+    <div class='tableauPlaceholder' id='viz1781697802602' style='position: relative'>
+      <noscript>
+        <a href='#'><img alt='SITUATION: Tren Penjualan &amp; Sebaran Pelanggan' src='https://public.tableau.com/static/images/EA/EAssa/SITUATION/1_rss.png' style='border: none' /></a>
+      </noscript>
+      <object class='tableauViz' style='display:none;'>
+        <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' />
+        <param name='embed_code_version' value='3' />
+        <param name='site_root' value='' />
+        <param name='name' value='EAssa/SITUATION' />
+        <param name='tabs' value='no' />
+        <param name='toolbar' value='yes' />
+        <param name='static_image' value='https://public.tableau.com/static/images/EA/EAssa/SITUATION/1.png' />
+        <param name='animate_transition' value='yes' />
+        <param name='display_static_image' value='yes' />
+        <param name='display_spinner' value='yes' />
+        <param name='display_overlay' value='yes' />
+        <param name='display_count' value='yes' />
+        <param name='language' value='en-US' />
+        <param name='filter' value='publish=yes' />
+      </object>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ COMPLICATION ══════════════════════════ -->
+<div class="section-divider"></div>
+<section class="section fade-in" id="complication">
+  <div class="section-header">
+    <p class="section-eyebrow eyebrow-c">02 · Complication</p>
+    <h2 class="section-title">Analisis Durasi Pengiriman & Kepuasan Pelanggan</h2>
+    <p class="section-desc">
+      Di balik pertumbuhan penjualan yang menjanjikan, tersembunyi masalah struktural: durasi pengiriman yang tidak konsisten dan korelasinya langsung dengan penurunan rating pelanggan. Keterlambatan bukan sekadar gangguan operasional — ia adalah ancaman nyata bagi retensi pelanggan jangka panjang.
+    </p>
+  </div>
+
+  <div class="cards-grid fade-in">
+    <div class="card c">
+      <div class="card-icon">⏱️</div>
+      <h4>Rata-rata Keterlambatan</h4>
+      <p>Selisih antara estimasi dan aktual pengiriman bisa mencapai lebih dari 10 hari untuk beberapa wilayah.</p>
+    </div>
+    <div class="card c">
+      <div class="card-icon">⭐</div>
+      <h4>Rating vs. Durasi</h4>
+      <p>Pesanan yang terlambat menghasilkan rating rata-rata 2.1 — jauh di bawah rata-rata keseluruhan 4.1.</p>
+    </div>
+    <div class="card c">
+      <div class="card-icon">📦</div>
+      <h4>Wilayah Rawan</h4>
+      <p>Roraima, Amapá, dan Amazonas memiliki durasi pengiriman tertinggi, berkorelasi dengan ketidakpuasan tertinggi.</p>
+    </div>
+  </div>
+
+  <div class="finding-block fade-in">
+    <h3><span class="badge badge-c">Key Finding</span> Mengapa ini penting?</h3>
+    <ul class="li-c">
+      <li>Heatmap pada dashboard menunjukkan pola yang jelas: semakin jauh dari pusat logistik São Paulo, semakin buruk performa pengiriman — bukan kebetulan, ini sistemik.</li>
+      <li>Pelanggan yang memberikan rating 1 bintang hampir seluruhnya berkaitan dengan keterlambatan, bukan kualitas produk. Masalahnya ada di rantai distribusi, bukan produk itu sendiri.</li>
+      <li>Tren musiman juga terlihat — puncak permintaan (Nov–Des) diikuti penurunan kepuasan paling tajam, menandakan kapasitas logistik belum siap menghadapi lonjakan.</li>
+    </ul>
+  </div>
+
+  <div class="tableau-wrap fade-in">
+    <div class="tableau-label">Live Dashboard · Tableau Public</div>
+    <div class='tableauPlaceholder' id='viz1781697820298' style='position: relative'>
+      <noscript>
+        <a href='#'><img alt='COMPLICATION: Analisis Durasi Pengiriman &amp; Kepuasan Pelanggan' src='https://public.tableau.com/static/images/EA/EAss/COMPLICATION/1_rss.png' style='border: none' /></a>
+      </noscript>
+      <object class='tableauViz' style='display:none;'>
+        <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' />
+        <param name='embed_code_version' value='3' />
+        <param name='site_root' value='' />
+        <param name='name' value='EAss/COMPLICATION' />
+        <param name='tabs' value='no' />
+        <param name='toolbar' value='yes' />
+        <param name='static_image' value='https://public.tableau.com/static/images/EA/EAss/COMPLICATION/1.png' />
+        <param name='animate_transition' value='yes' />
+        <param name='display_static_image' value='yes' />
+        <param name='display_spinner' value='yes' />
+        <param name='display_overlay' value='yes' />
+        <param name='display_count' value='yes' />
+        <param name='language' value='en-US' />
+        <param name='filter' value='publish=yes' />
+      </object>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ RESOLUTION ══════════════════════════ -->
+<div class="section-divider"></div>
+<section class="section fade-in" id="resolution">
+  <div class="section-header">
+    <p class="section-eyebrow eyebrow-r">03 · Resolution</p>
+    <h2 class="section-title">Strategi Optimalisasi Logistik per Kategori Produk</h2>
+    <p class="section-desc">
+      Masalah bukan tanpa solusi. Dengan memahami pola keterlambatan per kategori produk dan per wilayah, kita dapat merancang strategi logistik yang lebih tepat sasaran: dari penempatan gudang regional hingga prioritasi kategori produk tertentu dalam alokasi armada.
+    </p>
+  </div>
+
+  <div class="cards-grid fade-in">
+    <div class="card r">
+      <div class="card-icon">🏭</div>
+      <h4>Gudang Regional</h4>
+      <p>Mendirikan hub distribusi di wilayah timur laut dapat memangkas durasi pengiriman hingga 40%.</p>
+    </div>
+    <div class="card r">
+      <div class="card-icon">🎯</div>
+      <h4>Prioritas Kategori</h4>
+      <p>Kategori bervolume tinggi dan bermargin besar harus mendapat slot pengiriman ekspres tersendiri.</p>
+    </div>
+    <div class="card r">
+      <div class="card-icon">📊</div>
+      <h4>Monitoring Real-Time</h4>
+      <p>Dashboard prediktif untuk mendeteksi anomali keterlambatan sebelum berdampak ke rating pelanggan.</p>
+    </div>
+  </div>
+
+  <div class="finding-block fade-in">
+    <h3><span class="badge badge-r">Key Finding</span> Apa yang harus dilakukan?</h3>
+    <ul class="li-r">
+      <li>Dashboard resolusi menunjukkan bahwa kategori heavy goods (furnitur, elektronik besar) secara konsisten memiliki performa pengiriman terburuk — solusinya spesifik: mitra logistik khusus, bukan perbaikan sistem umum.</li>
+      <li>Scatter plot antara harga produk dan rating pengiriman mengungkap bahwa pelanggan produk premium justru lebih sensitif terhadap keterlambatan — mereka perlu layanan tier berbeda.</li>
+      <li>Rekomendasi akhir: segmentasi logistik berbasis tiga variabel — kategori produk, jarak wilayah, dan nilai transaksi — untuk alokasi sumber daya yang lebih efisien dan kepuasan pelanggan yang lebih merata.</li>
+    </ul>
+  </div>
+
+  <div class="tableau-wrap fade-in">
+    <div class="tableau-label">Live Dashboard · Tableau Public</div>
+    <div class='tableauPlaceholder' id='viz1781697839348' style='position: relative'>
+      <noscript>
+        <a href='#'><img alt='RESOLUTION: Strategi Optimalisasi Logistik Kategori Produk' src='https://public.tableau.com/static/images/EA/EAs1/RESOLUTION/1_rss.png' style='border: none' /></a>
+      </noscript>
+      <object class='tableauViz' style='display:none;'>
+        <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' />
+        <param name='embed_code_version' value='3' />
+        <param name='site_root' value='' />
+        <param name='name' value='EAs1/RESOLUTION' />
+        <param name='tabs' value='no' />
+        <param name='toolbar' value='yes' />
+        <param name='static_image' value='https://public.tableau.com/static/images/EA/EAs1/RESOLUTION/1.png' />
+        <param name='animate_transition' value='yes' />
+        <param name='display_static_image' value='yes' />
+        <param name='display_spinner' value='yes' />
+        <param name='display_overlay' value='yes' />
+        <param name='display_count' value='yes' />
+        <param name='language' value='en-US' />
+        <param name='filter' value='publish=yes' />
+      </object>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="fade-in">
+  <p class="footer-course">Data Visualization · Information System 2026 · Kelompok 21</p>
+  <p class="footer-members">Dorcie Eunike Nukuboy (22082011264) &nbsp;·&nbsp; Vian Putra Mahendra (23082010211)</p>
+  <p class="footer-credit">
+    Dataset: <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce" target="_blank" rel="noopener">Olist Brazilian E-Commerce · Kaggle</a>
+    &nbsp;·&nbsp;
+    Dibuat untuk EAS Mata Kuliah Data Visualization, UPN "Veteran" Jawa Timur
+  </p>
+</footer>
+
+<!-- TABLEAU SCRIPT -->
+<script type='text/javascript'>
+  var scriptElement = document.createElement('script');
+  scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+  document.body.appendChild(scriptElement);
+
+  scriptElement.onload = function() {
+    ['viz1781697802602','viz1781697820298','viz1781697839348'].forEach(function(id) {
+      var divElement = document.getElementById(id);
+      if (!divElement) return;
+      var vizElement = divElement.getElementsByTagName('object')[0];
+      if (divElement.offsetWidth > 800) {
+        vizElement.style.width = '100%';
+        vizElement.style.height = (divElement.offsetWidth * 0.75) + 'px';
+      } else if (divElement.offsetWidth > 500) {
+        vizElement.style.width = '100%';
+        vizElement.style.height = (divElement.offsetWidth * 0.75) + 'px';
+      } else {
+        vizElement.style.width = '100%';
+        vizElement.style.height = '777px';
+      }
+    });
+  };
+</script>
+
+<!-- SCROLL FADE SCRIPT -->
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
